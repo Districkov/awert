@@ -1,0 +1,85 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  username      String    @unique
+  password      String
+  firstName     String?
+  lastName      String?
+  avatar        String?
+  bio           String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  chats         ChatMember[]
+  messages      Message[]
+  sentMedia     Media[]
+}
+
+model Chat {
+  id            String    @id @default(cuid())
+  name          String?
+  isGroup       Boolean   @default(false)
+  avatar        String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  members       ChatMember[]
+  messages      Message[]
+}
+
+model ChatMember {
+  id            String    @id @default(cuid())
+  userId        String
+  chatId        String
+  role          String    @default("member") // "member" or "admin"
+  joinedAt      DateTime  @default(now())
+
+  // Relations
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chat          Chat      @relation(fields: [chatId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, chatId])
+}
+
+model Message {
+  id            String    @id @default(cuid())
+  content       String
+  senderId      String
+  chatId        String
+  isEdited      Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  sender        User      @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  chat          Chat      @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  media         Media[]
+}
+
+model Media {
+  id            String    @id @default(cuid())
+  url           String
+  type          String    // "image", "video", "file", "audio"
+  size          Int
+  uploadedBy    String
+  messageId     String?
+  createdAt     DateTime  @default(now())
+
+  // Relations
+  uploader      User      @relation(fields: [uploadedBy], references: [id], onDelete: Cascade)
+  message       Message?  @relation(fields: [messageId], references: [id], onDelete: SetNull)
+}

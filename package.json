@@ -1,0 +1,15 @@
+{
+  "version": "1.0.0",
+  "tasks": {
+    "dev": "concurrently \"npm run backend:dev\" \"npm run frontend:dev\"",
+    "setup": "npm run db:start && npm run backend:setup && npm run frontend:setup",
+    "db:start": "docker-compose up -d",
+    "db:stop": "docker-compose down",
+    "backend:setup": "cd backend && npm install && npm run prisma:generate && npm run prisma:migrate && cd ..",
+    "backend:dev": "cd backend && npm run dev",
+    "frontend:dev": "cd frontend && npm run dev",
+    "build": "npm run backend:build && npm run frontend:build",
+    "backend:build": "cd backend && npm run build && cd ..",
+    "frontend:build": "cd frontend && npm run build && cd .."
+  }
+}
